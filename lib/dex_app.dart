@@ -32,6 +32,15 @@ class DexApp extends StatefulWidget {
 
 class _DexAppState extends State<DexApp> {
   // TODO: hold the list of monsters in state, seeded from seedMonsters.
+  List<Monster> monsters = seedMonsters;
+  final List<String> types = ['fire', 'water', 'grass']; 
+  final TextEditingController _textbox = TextEditingController();
+
+  @override
+  void dispose() {
+    _textbox.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +48,89 @@ class _DexAppState extends State<DexApp> {
     // and tapping a monster navigates to its detail screen.
     return Scaffold(
       appBar: AppBar(title: const Text('HAUDEX')),
-      body: const Center(child: Text('TODO: build the HAUDEX app')),
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(10),
+          child: ListView.builder(
+            itemCount: monsters.length,
+            itemBuilder: (context, index){
+              final monster = monsters[index];
+
+              return Container(
+                child: ListTile(
+                  title: Text(monster.name),
+                  subtitle: Text(monster.type),
+                  onTap: (){
+                    Navigator.push(
+                      context, 
+                      MaterialPageRoute(
+                        builder: (context) => MonsterDetailScreen(monster: monster),
+                      )
+                    );
+                  }
+                ),
+              );
+
+            }
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: (){
+          showDialog(
+            context: context,
+            builder: (BuildContext context){
+              return AlertDialog(
+                title: Text('Add a Monster'),
+                content: Column(
+                  children: [
+
+                    TextField(
+                      controller: _textbox,
+                      decoration: InputDecoration(labelText: 'Monster Name', labelStyle: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic)) 
+                    ),
+
+                    DropdownButton<String>(
+                      value: selectedValue,
+                      items: types.map()
+                    ),
+
+                    ElevatedButton(
+                      child: Text('Add'),
+                      onPressed: (){
+                        String name = _textbox.text.trim();
+
+                        if(name.isNotEmpty){
+                          Monster newMon = Monster({name: name, type: 'fire', hp: 40, maxHp: 40});
+                          setState((){
+                            monsters.add(newMon);
+                            _textbox.clear();
+                          });
+                        }
+
+                      }
+                    ),
+
+                  ],
+                )
+              );
+            }
+          );
+        }
+      ),
+    );
+  }
+}
+
+class MonsterDetailScreen extends StatelessWidget {
+  final Monster monster;
+
+  const MonsterDetailScreen({super.key, required this.monster});
+
+  @override
+  Widget build(BuildContext context){
+    return Scaffold(
+      appBar: AppBar(title: Text(monster.name))
     );
   }
 }
